@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DimAwake</string>
+    <string name="service_description">Keeps the screen on while one of the selected apps is open. After your screen timeout without a touch, it dims the screen instead of turning it off. It only watches which app is in the foreground and whether the screen was touched, never what you touch.</string>
+    <string name="status_on">Service is ON. Selected apps keep the screen on and dim when idle.</string>
+    <string name="status_off">Service is OFF. Enable DimAwake in accessibility settings.</string>
+    <string name="open_settings">Open accessibility settings</string>
+    <string name="level">Dimmed brightness: %1$d%%</string>
+    <string name="hint">Dims after %1$s without a touch (your Screen timeout setting). Touch the screen to restore brightness.</string>
+    <string name="loading">Loading apps…</string>
+</resources>

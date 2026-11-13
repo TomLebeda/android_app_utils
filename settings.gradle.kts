@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "rotatesome"
-include(":app")
+rootProject.name = "phone-apps"
+include(":rotatesome", ":dimawake")

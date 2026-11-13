@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Build the release APK. Usage: ./build.sh [install]
+# Build all apps and copy the APKs to dist/.
+# Usage: ./build.sh                     build all
+#        ./build.sh install [app...]    build and install over USB (default: all apps)
 # All caches (Gradle, Android debug key) stay inside this project folder.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -9,11 +11,19 @@ export ANDROID_USER_HOME="$PWD/.android-home"
 export ANDROID_HOME="${ANDROID_HOME:-/opt/android-sdk}"
 export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk}"
 
+declare -A NAMES=([rotatesome]=RotateSome [dimawake]=DimAwake)
+
 ./gradlew assembleRelease
 
-apk=app/build/outputs/apk/release/app-release.apk
-echo "APK: $apk ($(du -h "$apk" | cut -f1))"
+mkdir -p dist
+for m in "${!NAMES[@]}"; do
+    cp "$m/build/outputs/apk/release/$m-release.apk" "dist/${NAMES[$m]}.apk"
+done
+du -h dist/*.apk
 
 if [[ "${1:-}" == "install" ]]; then
-    adb install -r "$apk"
+    shift
+    for m in "${@:-${!NAMES[@]}}"; do
+        adb install -r "dist/${NAMES[$m]}.apk"
+    done
 fi

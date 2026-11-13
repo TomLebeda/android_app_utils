@@ -1,25 +1,30 @@
-# RotateSome
+# Phone apps
 
-Minimal Android app: selected apps rotate with the phone sensor even when global auto-rotate is off.
+Two minimal Android apps (no libraries, ~30 KB each). Both use an accessibility service that is
+called when the foreground app changes (no polling), and act only while a selected app is in front.
 
-How it works: an accessibility service gets a callback when the foreground app changes (no polling).
-While a selected app is in front, it adds an invisible 0x0 overlay window that requests
-`SCREEN_ORIENTATION_SENSOR`; the overlay is removed when you leave the app.
+- **RotateSome** (`rotatesome/`): selected apps rotate with the phone sensor even when global
+  auto-rotate is off. An invisible 0x0 overlay window requests `SCREEN_ORIENTATION_SENSOR`.
+- **DimAwake** (`dimawake/`): selected apps keep the screen on; after your Screen timeout without a
+  touch, the screen dims to a chosen level instead of turning off, and the next touch restores it.
+  A 1x1 invisible overlay uses `FLAG_KEEP_SCREEN_ON`, `FLAG_WATCH_OUTSIDE_TOUCH` (touch happened,
+  no coordinates) and a window brightness override. It is removed when the screen turns off.
 
 ## Build
 
 Requires JDK 17 and the Android SDK (platform 37, build-tools 37.0.0) in `/opt/android-sdk`.
 
 ```bash
-./build.sh            # builds app/build/outputs/apk/release/app-release.apk
-./build.sh install    # builds and installs over USB (adb)
+./build.sh                      # builds both, APKs in dist/
+./build.sh install              # builds and installs both over USB (adb)
+./build.sh install dimawake     # install only one
 ```
 
 Gradle and Android caches are kept in `.gradle-home/` and `.android-home/` inside the project.
 
-## Phone setup
+## Phone setup (per app)
 
-1. Install the APK (`./build.sh install` with USB debugging on, or copy the APK to the phone).
-2. Settings → Apps → RotateSome → ⋮ → *Allow restricted settings* (needed for sideloaded apps).
-3. Open RotateSome → *Open accessibility settings* → RotateSome → turn on.
-4. Tick the apps that should auto-rotate.
+1. Install the APK from `dist/` (open it with a file manager that can install, or `./build.sh install`).
+2. Settings → Apps → <app> → ⋮ → *Allow restricted settings* (needed for sideloaded apps).
+3. Open the app → *Open accessibility settings* → <app> → turn on.
+4. Tick the apps it should apply to.
