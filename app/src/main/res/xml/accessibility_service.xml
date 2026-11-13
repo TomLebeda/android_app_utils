@@ -9,4 +9,4 @@
     android:description="@string/service_description"
     android:isAccessibilityTool="false"
     android:notificationTimeout="0"
-    android:settingsActivity="app.autorotate.MainActivity" />
+    android:settingsActivity="app.rotatesome.MainActivity" />

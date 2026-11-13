@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "autorotate"
+rootProject.name = "rotatesome"
 include(":app")

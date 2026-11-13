@@ -3,12 +3,12 @@ plugins {
 }
 
 android {
-    namespace = "app.autorotate"
+    namespace = "app.rotatesome"
     compileSdk = 37
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        applicationId = "app.autorotate"
+        applicationId = "app.rotatesome"
         minSdk = 29
         targetSdk = 37
         versionCode = 1

@@ -1,4 +1,4 @@
-package app.autorotate;
+package app.rotatesome;
 
 import android.content.Context;
 import android.content.SharedPreferences;

@@ -1,4 +1,4 @@
-package app.autorotate;
+package app.rotatesome;
 
 import android.accessibilityservice.AccessibilityService;
 import android.content.ComponentName;
