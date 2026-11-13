@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AutoRotate</string>
+    <string name="service_description">Rotates the screen with the phone sensor while one of the selected apps is open, even when auto-rotate is off. It only watches which app is in the foreground.</string>
+    <string name="status_on">Service is ON. Selected apps will auto-rotate.</string>
+    <string name="status_off">Service is OFF. Enable AutoRotate in accessibility settings.</string>
+    <string name="open_settings">Open accessibility settings</string>
+    <string name="loading">Loading apps…</string>
+</resources>
