@@ -1,4 +1,4 @@
-# AutoRotate
+# RotateSome
 
 Minimal Android app: selected apps rotate with the phone sensor even when global auto-rotate is off.
 
@@ -20,6 +20,6 @@ Gradle and Android caches are kept in `.gradle-home/` and `.android-home/` insid
 ## Phone setup
 
 1. Install the APK (`./build.sh install` with USB debugging on, or copy the APK to the phone).
-2. Settings → Apps → AutoRotate → ⋮ → *Allow restricted settings* (needed for sideloaded apps).
-3. Open AutoRotate → *Open accessibility settings* → AutoRotate → turn on.
+2. Settings → Apps → RotateSome → ⋮ → *Allow restricted settings* (needed for sideloaded apps).
+3. Open RotateSome → *Open accessibility settings* → RotateSome → turn on.
 4. Tick the apps that should auto-rotate.
