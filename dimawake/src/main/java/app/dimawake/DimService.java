@@ -10,19 +10,23 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.graphics.PixelFormat;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
 
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -38,6 +42,7 @@ import java.util.Set;
 public class DimService extends AccessibilityService
         implements SharedPreferences.OnSharedPreferenceChangeListener {
 
+    private static final String TAG = "DimAwake";
     private static final int DEFAULT_TIMEOUT_MS = 60_000;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -49,6 +54,7 @@ public class DimService extends AccessibilityService
     private KeyguardManager keyguardManager;
     private SharedPreferences prefs;
     private Set<String> selected;
+    private Set<String> homePackages = Collections.emptySet();
     private int level;
     private String currentPackage;
     /** Screen is on and not locked. */
@@ -78,6 +84,8 @@ public class DimService extends AccessibilityService
         selected = Prefs.selected(prefs);
         level = Prefs.level(prefs);
         prefs.registerOnSharedPreferenceChangeListener(this);
+        homePackages = findHomePackages(getPackageManager());
+        Log.d(TAG, "connected, home packages: " + homePackages);
 
         IntentFilter filter = new IntentFilter();
         filter.addAction(Intent.ACTION_SCREEN_OFF);
@@ -96,10 +104,23 @@ public class DimService extends AccessibilityService
         CharSequence pkg = event.getPackageName();
         CharSequence cls = event.getClassName();
         if (pkg == null || cls == null) return;
-        // Ignore keyboards, notification shade, toasts, our own overlay etc.
-        if (!isActivity(pkg.toString(), cls.toString())) return;
-        currentPackage = pkg.toString();
+        String p = pkg.toString();
+        // Home screen events always count (gesture "go home" may not report an activity class).
+        // Otherwise ignore keyboards, notification shade, toasts, our own overlay etc.
+        boolean accept = homePackages.contains(p) || isActivity(p, cls.toString());
+        Log.d(TAG, "window " + p + "/" + cls + (accept ? " -> foreground" : " ignored"));
+        if (!accept) return;
+        currentPackage = p;
         update();
+    }
+
+    private static Set<String> findHomePackages(PackageManager pm) {
+        Set<String> result = new HashSet<>();
+        Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+        for (ResolveInfo ri : pm.queryIntentActivities(home, 0)) {
+            result.add(ri.activityInfo.packageName);
+        }
+        return result;
     }
 
     @Override

@@ -2,15 +2,20 @@ package app.rotatesome;
 
 import android.accessibilityservice.AccessibilityService;
 import android.content.ComponentName;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.graphics.PixelFormat;
+import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
 
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -22,9 +27,12 @@ import java.util.Set;
 public class RotateService extends AccessibilityService
         implements SharedPreferences.OnSharedPreferenceChangeListener {
 
+    private static final String TAG = "RotateSome";
+
     private WindowManager windowManager;
     private SharedPreferences prefs;
     private Set<String> selected;
+    private Set<String> homePackages = Collections.emptySet();
     private String currentPackage;
     private View overlay;
     /** Caches whether "package/class" is a real activity (vs. dialog, IME, system UI). */
@@ -36,6 +44,8 @@ public class RotateService extends AccessibilityService
         prefs = Prefs.get(this);
         selected = Prefs.selected(prefs);
         prefs.registerOnSharedPreferenceChangeListener(this);
+        homePackages = findHomePackages(getPackageManager());
+        Log.d(TAG, "connected, home packages: " + homePackages);
     }
 
     @Override
@@ -44,10 +54,23 @@ public class RotateService extends AccessibilityService
         CharSequence pkg = event.getPackageName();
         CharSequence cls = event.getClassName();
         if (pkg == null || cls == null) return;
-        // Ignore keyboards, notification shade, toasts, our own overlay etc.
-        if (!isActivity(pkg.toString(), cls.toString())) return;
-        currentPackage = pkg.toString();
+        String p = pkg.toString();
+        // Home screen events always count (gesture "go home" may not report an activity class).
+        // Otherwise ignore keyboards, notification shade, toasts, our own overlay etc.
+        boolean accept = homePackages.contains(p) || isActivity(p, cls.toString());
+        Log.d(TAG, "window " + p + "/" + cls + (accept ? " -> foreground" : " ignored"));
+        if (!accept) return;
+        currentPackage = p;
         update();
+    }
+
+    private static Set<String> findHomePackages(PackageManager pm) {
+        Set<String> result = new HashSet<>();
+        Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+        for (ResolveInfo ri : pm.queryIntentActivities(home, 0)) {
+            result.add(ri.activityInfo.packageName);
+        }
+        return result;
     }
 
     @Override
