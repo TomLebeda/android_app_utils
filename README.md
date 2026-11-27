@@ -10,6 +10,11 @@ called when the foreground app changes (no polling), and act only while a select
   A 1x1 invisible overlay uses `FLAG_KEEP_SCREEN_ON`, `FLAG_WATCH_OUTSIDE_TOUCH` (touch happened,
   no coordinates) and a window brightness override. It is removed when the screen turns off.
 
+While the effect is active (the overlay window was added), each app shows a silent ongoing
+notification with a status bar icon (DimAwake's text also says whether it is dimmed). A selected
+app in front without the icon means the service did not trigger; the icon without the effect
+means the system ignored the request.
+
 ## Build
 
 Requires JDK 17 (from `JAVA_HOME`, or `java` on `PATH`) and the Android SDK (platform 37,
@@ -31,5 +36,6 @@ and sets the same cache folders, so plain `./gradlew` calls use them too.
 
 1. Install the APK from `dist/` (open it with a file manager that can install, or `./build.sh install`).
 2. Settings → Apps → <app> → ⋮ → *Allow restricted settings* (needed for sideloaded apps).
-3. Open the app → *Open accessibility settings* → <app> → turn on.
+3. Open the app, allow notifications (for the status bar icon), then *Open accessibility
+   settings* → <app> → turn on.
 4. Tick the apps it should apply to.

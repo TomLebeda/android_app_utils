@@ -7,5 +7,9 @@
     <string name="open_settings">Open accessibility settings</string>
     <string name="level">Dimmed brightness: %1$d%%</string>
     <string name="hint">Dims after %1$s without a touch (your Screen timeout setting). Touch the screen to restore brightness.</string>
+    <string name="channel_name">Keep-awake active</string>
+    <string name="notification_title">DimAwake active</string>
+    <string name="notification_awake">Keeping screen on for %1$s</string>
+    <string name="notification_dimmed">Dimmed to %1$d%% for %2$s, touch to restore</string>
     <string name="loading">Loading apps…</string>
 </resources>

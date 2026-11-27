@@ -5,5 +5,8 @@
     <string name="status_on">Service is ON. Selected apps will auto-rotate.</string>
     <string name="status_off">Service is OFF. Enable RotateSome in accessibility settings.</string>
     <string name="open_settings">Open accessibility settings</string>
+    <string name="channel_name">Rotation active</string>
+    <string name="notification_title">Sensor rotation active</string>
+    <string name="notification_text">Requested for %1$s</string>
     <string name="loading">Loading apps…</string>
 </resources>
