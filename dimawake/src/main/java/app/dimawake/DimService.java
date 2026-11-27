@@ -92,7 +92,9 @@ public class DimService extends AccessibilityService
         filter.addAction(Intent.ACTION_SCREEN_ON);
         filter.addAction(Intent.ACTION_USER_PRESENT);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(screenReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+            // Exported: USER_PRESENT is sent by SystemUI (an app uid, not the system), which
+            // NOT_EXPORTED would drop. All three actions are protected, so only the OS can send them.
+            registerReceiver(screenReceiver, filter, Context.RECEIVER_EXPORTED);
         } else {
             registerReceiver(screenReceiver, filter);
         }
