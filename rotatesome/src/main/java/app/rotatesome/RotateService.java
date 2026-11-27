@@ -1,13 +1,19 @@
 package app.rotatesome;
 
 import android.accessibilityservice.AccessibilityService;
+import android.app.KeyguardManager;
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.PixelFormat;
+import android.os.Build;
+import android.os.PowerManager;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
@@ -21,8 +27,9 @@ import java.util.Set;
 
 /**
  * Event driven, no polling: Android calls onAccessibilityEvent when a window changes.
- * While a selected app is in front, an invisible overlay window requests
- * SCREEN_ORIENTATION_SENSOR, which rotates the display even with auto-rotate off.
+ * While a selected app is in front and the phone is unlocked, an invisible overlay window
+ * requests SCREEN_ORIENTATION_SENSOR, which rotates the display even with auto-rotate off.
+ * The overlay is removed when the screen turns off, so the lock screen is not rotated.
  */
 public class RotateService extends AccessibilityService
         implements SharedPreferences.OnSharedPreferenceChangeListener {
@@ -30,6 +37,9 @@ public class RotateService extends AccessibilityService
     private static final String TAG = "RotateSome";
 
     private WindowManager windowManager;
+    private KeyguardManager keyguardManager;
+    /** Screen is on and not locked; the lock screen must keep its normal orientation. */
+    private boolean unlocked;
     private SharedPreferences prefs;
     private Set<String> selected;
     private Set<String> homePackages = Collections.emptySet();
@@ -38,14 +48,36 @@ public class RotateService extends AccessibilityService
     /** Caches whether "package/class" is a real activity (vs. dialog, IME, system UI). */
     private final Map<String, Boolean> activityCache = new HashMap<>();
 
+    private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            unlocked = !Intent.ACTION_SCREEN_OFF.equals(intent.getAction())
+                    && !keyguardManager.isKeyguardLocked();
+            update();
+        }
+    };
+
     @Override
     protected void onServiceConnected() {
         windowManager = getSystemService(WindowManager.class);
+        keyguardManager = getSystemService(KeyguardManager.class);
+        unlocked = getSystemService(PowerManager.class).isInteractive()
+                && !keyguardManager.isKeyguardLocked();
         prefs = Prefs.get(this);
         selected = Prefs.selected(prefs);
         prefs.registerOnSharedPreferenceChangeListener(this);
         homePackages = findHomePackages(getPackageManager());
         Log.d(TAG, "connected, home packages: " + homePackages);
+
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(Intent.ACTION_SCREEN_OFF);
+        filter.addAction(Intent.ACTION_SCREEN_ON);
+        filter.addAction(Intent.ACTION_USER_PRESENT);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(screenReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(screenReceiver, filter);
+        }
     }
 
     @Override
@@ -97,9 +129,10 @@ public class RotateService extends AccessibilityService
     }
 
     private void update() {
-        boolean want = currentPackage != null && selected.contains(currentPackage);
-        Log.d(TAG, "update " + currentPackage + " selected=" + want + " active=" + (overlay != null));
-        setRotation(want);
+        boolean sel = currentPackage != null && selected.contains(currentPackage);
+        Log.d(TAG, "update " + currentPackage + " selected=" + sel + " unlocked=" + unlocked
+                + " active=" + (overlay != null));
+        setRotation(sel && unlocked);
     }
 
     private void setRotation(boolean on) {
@@ -137,7 +170,10 @@ public class RotateService extends AccessibilityService
     @Override
     public void onDestroy() {
         setRotation(false);
-        if (prefs != null) prefs.unregisterOnSharedPreferenceChangeListener(this);
+        if (prefs != null) {
+            prefs.unregisterOnSharedPreferenceChangeListener(this);
+            unregisterReceiver(screenReceiver);
+        }
         super.onDestroy();
     }
 }

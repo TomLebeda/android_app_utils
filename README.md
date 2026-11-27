@@ -5,6 +5,7 @@ called when the foreground app changes (no polling), and act only while a select
 
 - **RotateSome** (`rotatesome/`): selected apps rotate with the phone sensor even when global
   auto-rotate is off. An invisible 0x0 overlay window requests `SCREEN_ORIENTATION_SENSOR`.
+  It is removed when the screen turns off, so the lock screen keeps its normal orientation.
 - **DimAwake** (`dimawake/`): selected apps keep the screen on; after your Screen timeout without a
   touch, the screen dims to a chosen level instead of turning off, and the next touch restores it.
   A 1x1 invisible overlay uses `FLAG_KEEP_SCREEN_ON`, `FLAG_WATCH_OUTSIDE_TOUCH` (touch happened,
