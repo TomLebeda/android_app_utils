@@ -23,6 +23,10 @@ build-tools 37.0.0) in `/opt/android-sdk` (or set `ANDROID_HOME`).
 
 Gradle and Android caches are kept in `.gradle-home/` and `.android-home/` inside the project.
 
+With [direnv](https://direnv.net/), run `direnv allow` once: on entering the folder, `.envrc`
+checks Java, the SDK platform and build-tools (printing what is missing and how to install it),
+and sets the same cache folders, so plain `./gradlew` calls use them too.
+
 ## Phone setup (per app)
 
 1. Install the APK from `dist/` (open it with a file manager that can install, or `./build.sh install`).
