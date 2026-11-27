@@ -99,7 +99,9 @@ public class RotateService extends AccessibilityService
     }
 
     private void update() {
-        setRotation(currentPackage != null && selected.contains(currentPackage));
+        boolean want = currentPackage != null && selected.contains(currentPackage);
+        Log.d(TAG, "update " + currentPackage + " selected=" + want + " active=" + (overlay != null));
+        setRotation(want);
     }
 
     private void setRotation(boolean on) {
@@ -115,11 +117,13 @@ public class RotateService extends AccessibilityService
             View v = new View(this);
             try {
                 windowManager.addView(v, lp);
-                overlay = v;
-                notification.show(getString(R.string.notification_text, currentPackage));
-            } catch (RuntimeException ignored) {
+            } catch (RuntimeException e) {
                 // Window could not be added (service not fully connected yet); retry on next event.
+                Log.w(TAG, "could not add overlay", e);
+                return;
             }
+            overlay = v;
+            notification.show(getString(R.string.notification_text, currentPackage));
         } else {
             try {
                 windowManager.removeView(overlay);
