@@ -35,14 +35,12 @@ public class RotateService extends AccessibilityService
     private Set<String> homePackages = Collections.emptySet();
     private String currentPackage;
     private View overlay;
-    private StatusNotification notification;
     /** Caches whether "package/class" is a real activity (vs. dialog, IME, system UI). */
     private final Map<String, Boolean> activityCache = new HashMap<>();
 
     @Override
     protected void onServiceConnected() {
         windowManager = getSystemService(WindowManager.class);
-        notification = new StatusNotification(this);
         prefs = Prefs.get(this);
         selected = Prefs.selected(prefs);
         prefs.registerOnSharedPreferenceChangeListener(this);
@@ -123,7 +121,6 @@ public class RotateService extends AccessibilityService
                 return;
             }
             overlay = v;
-            notification.show(getString(R.string.notification_text, currentPackage));
         } else {
             try {
                 windowManager.removeView(overlay);
@@ -131,7 +128,6 @@ public class RotateService extends AccessibilityService
                 // Already gone.
             }
             overlay = null;
-            notification.cancel();
         }
     }
 

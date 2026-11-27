@@ -63,7 +63,6 @@ public class DimService extends AccessibilityService
     private View overlay;
     private WindowManager.LayoutParams params;
     private boolean dimmed;
-    private StatusNotification notification;
 
     private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
         @Override
@@ -78,7 +77,6 @@ public class DimService extends AccessibilityService
     protected void onServiceConnected() {
         windowManager = getSystemService(WindowManager.class);
         keyguardManager = getSystemService(KeyguardManager.class);
-        notification = new StatusNotification(this);
         unlocked = getSystemService(PowerManager.class).isInteractive()
                 && !keyguardManager.isKeyguardLocked();
 
@@ -187,15 +185,7 @@ public class DimService extends AccessibilityService
         overlay = v;
         params = lp;
         dimmed = false;
-        updateNotification();
         scheduleDim();
-    }
-
-    /** Status bar icon while the overlay exists; the text tells whether it is dimmed now. */
-    private void updateNotification() {
-        notification.show(dimmed
-                ? getString(R.string.notification_dimmed, level, currentPackage)
-                : getString(R.string.notification_awake, currentPackage));
     }
 
     private void hide() {
@@ -208,14 +198,12 @@ public class DimService extends AccessibilityService
         overlay = null;
         params = null;
         dimmed = false;
-        notification.cancel();
     }
 
     private void onUserActivity() {
         if (dimmed) {
             dimmed = false;
             setBrightness(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE);
-            updateNotification();
         }
         scheduleDim();
     }
@@ -231,7 +219,6 @@ public class DimService extends AccessibilityService
         if (overlay == null) return;
         dimmed = true;
         setBrightness(level / 100f);
-        updateNotification();
     }
 
     private void setBrightness(float value) {

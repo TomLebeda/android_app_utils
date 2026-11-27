@@ -1,6 +1,5 @@
 package app.dimawake;
 
-import android.Manifest;
 import android.accessibilityservice.AccessibilityServiceInfo;
 import android.app.Activity;
 import android.content.Intent;
@@ -8,7 +7,6 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.LayoutInflater;
@@ -92,16 +90,6 @@ public class MainActivity extends Activity {
         list.setOnItemClickListener((parent, view, position, id) -> toggle(apps.get(position)));
 
         loadApps();
-        requestNotificationPermission();
-    }
-
-    /** The status bar icon (effect active) needs this permission since Android 13. */
-    private void requestNotificationPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
-                        != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 0);
-        }
     }
 
     @Override

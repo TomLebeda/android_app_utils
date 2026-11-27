@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Status bar icon while the effect is active. -->
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-
     <!-- Package visibility: launcher apps (for the picker) and home screens (to detect leaving an app). -->
     <queries>
         <intent>
