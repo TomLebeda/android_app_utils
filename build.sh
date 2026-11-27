@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
 export GRADLE_USER_HOME="$PWD/.gradle-home"
 export ANDROID_USER_HOME="$PWD/.android-home"
 export ANDROID_HOME="${ANDROID_HOME:-/opt/android-sdk}"
-export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk}"
+# Java: gradlew uses $JAVA_HOME if set, otherwise `java` from PATH.
 
 declare -A NAMES=([rotatesome]=RotateSome [dimawake]=DimAwake)
 
