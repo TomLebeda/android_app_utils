@@ -13,7 +13,7 @@ called when the foreground app changes (no polling), and act only while a select
 
 ## Build
 
-Requires JDK 17 (from `JAVA_HOME`, or `java` on `PATH`) and the Android SDK (platform 37,
+Requires JDK 17 (from `JAVA_HOME`, or `java` on `PATH`) and the Android SDK (platform 37.2,
 build-tools 37.0.0) in `/opt/android-sdk` (or set `ANDROID_HOME`).
 
 ```bash
